@@ -1,0 +1,18 @@
+name: Feature request
+description: Propose a user-facing improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to change?
+      description: Describe the expected behavior and relevant networks or assets.
+    validations:
+      required: true
