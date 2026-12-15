@@ -16,7 +16,7 @@ import {RobinhoodChainConfig} from "../src/RobinhoodChainConfig.sol";
 
 /// @notice Deploys the Robinhood EVM protocol stack. It does not configure peers,
 ///         DVNs, assets, or external aggregators, so cross-chain deposits stay unavailable.
-/// @dev Use ROBINHOOD_ALCHEMY_URL and explicitly set both deployment authorization flags.
+/// @dev Use ROBINHOOD_RPC_URL and explicitly set both deployment authorization flags.
 ///      Live deployment remains disabled until the complete settlement lifecycle is verified.
 contract DeployRobinhoodMainnet is Script {
     error UnsupportedChain(uint256 actualChainId);

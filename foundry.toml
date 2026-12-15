@@ -16,7 +16,7 @@ remappings = [
     "solmate/=lib/v4-core/lib/solmate/",
     "poseidon-solidity/=lib/poseidon-solidity/contracts/"
 ]
-rpc_endpoints = { robinhood = "${ROBINHOOD_ALCHEMY_URL}" }
+rpc_endpoints = { robinhood = "${ROBINHOOD_RPC_URL}" }
 
 [profile.default.fuzz]
 runs = 1000

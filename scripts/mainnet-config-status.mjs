@@ -74,7 +74,7 @@ const groups = [
   {
     name: "Robinhood Chain",
     settings: [
-      { key: "ROBINHOOD_ALCHEMY_URL", kind: "secret", stage: "rpc" },
+      { key: "ROBINHOOD_RPC_URL", kind: "public RPC URL", stage: "rpc" },
       { key: "ROBINHOOD_DEPLOYER_PRIVATE_KEY", kind: "secret (or Foundry keystore)", stage: "contract deployment" },
       { key: "NULLPOOLS_ADMIN", kind: "public address", stage: "predeployment" },
       { key: "NULLPOOLS_TREASURY", kind: "public address", stage: "predeployment" },
@@ -203,7 +203,7 @@ if (process.argv.includes("--check-rpc")) {
   await Promise.all([
     checkRpc(
       "Robinhood Mainnet",
-      process.env.ROBINHOOD_ALCHEMY_URL,
+      process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com",
       "eth_chainId",
       "0x1237",
     ),

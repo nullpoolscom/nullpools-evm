@@ -33,27 +33,19 @@ jobs:
           FOUNDRY_PROFILE: ci
 
   fork-tests:
-    name: Fork tests (Robinhood Chain)
+    name: Fork tests (Robinhood Chain, public RPC)
     runs-on: ubuntu-latest
     needs: build-and-test
-    # Runs only on pushes and manual runs, where repository secrets are available.
-    if: github.event_name != 'pull_request'
+    # The public RPC is rate limited, so this job reports but never blocks merges.
+    continue-on-error: true
     env:
-      ROBINHOOD_ALCHEMY_URL: ${{ secrets.ROBINHOOD_ALCHEMY_URL }}
+      ROBINHOOD_RPC_URL: https://rpc.mainnet.chain.robinhood.com
     steps:
-      - name: Check RPC secret
-        id: rpc
-        run: |
-          if [ -n "$ROBINHOOD_ALCHEMY_URL" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "ROBINHOOD_ALCHEMY_URL secret is not set; skipping fork tests."; fi
       - uses: actions/checkout@v4
-        if: steps.rpc.outputs.enabled == 'true'
       - uses: foundry-rs/foundry-toolchain@v1
-        if: steps.rpc.outputs.enabled == 'true'
         with:
           version: stable
       - name: Install pinned dependencies
-        if: steps.rpc.outputs.enabled == 'true'
         run: bash scripts/install-dependencies.sh
       - name: Fork tests
-        if: steps.rpc.outputs.enabled == 'true'
         run: forge test --match-path "test/*Fork*.t.sol" -vv

@@ -8,7 +8,7 @@ Use a secure secret manager or a protected local environment for credentials. Ke
 
 | Variable | Purpose |
 |---|---|
-| `ROBINHOOD_ALCHEMY_URL` | HTTPS JSON-RPC endpoint for Robinhood Chain |
+| `ROBINHOOD_RPC_URL` | Public HTTPS JSON-RPC endpoint for Robinhood Chain (`https://rpc.mainnet.chain.robinhood.com`) |
 | `ROBINHOOD_DEPLOYER_PRIVATE_KEY` | Optional deployment signer; alternatively use a Foundry keystore |
 | `ETH_KEYSTORE_ACCOUNT`, `ETH_KEYSTORE`, `ETH_PASSWORD` | Optional Foundry keystore selection |
 | `NULLPOOLS_ADMIN` | Must match the selected deployment signer |

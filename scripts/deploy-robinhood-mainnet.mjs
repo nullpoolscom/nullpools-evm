@@ -24,8 +24,7 @@ process.on("exit", () => {
   }
 });
 
-const rpcUrl = process.env.ROBINHOOD_ALCHEMY_URL?.trim();
-if (!rpcUrl) fail("ROBINHOOD_ALCHEMY_URL is missing.");
+const rpcUrl = process.env.ROBINHOOD_RPC_URL?.trim() || "https://rpc.mainnet.chain.robinhood.com";
 
 const childEnvironment = { ...process.env };
 delete childEnvironment.ROBINHOOD_DEPLOYER_PRIVATE_KEY;
