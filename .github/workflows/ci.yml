@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and local tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Install pinned dependencies
+        run: bash scripts/install-dependencies.sh
+      - name: Build
+        run: forge build
+      # Fork tests need a Robinhood Chain RPC and run in the next job.
+      - name: Test (local, no fork)
+        run: forge test --no-match-path "test/*Fork*.t.sol" -vv
+        env:
+          FOUNDRY_PROFILE: ci
+
+  fork-tests:
+    name: Fork tests (Robinhood Chain)
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    # Runs only on pushes and manual runs, where repository secrets are available.
+    if: github.event_name != 'pull_request'
+    env:
+      ROBINHOOD_ALCHEMY_URL: ${{ secrets.ROBINHOOD_ALCHEMY_URL }}
+    steps:
+      - name: Check RPC secret
+        id: rpc
+        run: |
+          if [ -n "$ROBINHOOD_ALCHEMY_URL" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "ROBINHOOD_ALCHEMY_URL secret is not set; skipping fork tests."; fi
+      - uses: actions/checkout@v4
+        if: steps.rpc.outputs.enabled == 'true'
+      - uses: foundry-rs/foundry-toolchain@v1
+        if: steps.rpc.outputs.enabled == 'true'
+        with:
+          version: stable
+      - name: Install pinned dependencies
+        if: steps.rpc.outputs.enabled == 'true'
+        run: bash scripts/install-dependencies.sh
+      - name: Fork tests
+        if: steps.rpc.outputs.enabled == 'true'
+        run: forge test --match-path "test/*Fork*.t.sol" -vv
