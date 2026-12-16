@@ -1,32 +1,30 @@
-# Nullpools EVM Contracts
+# Nullpools EVM contracts
 
-Solidity contracts for permissionless market creation, programmable pool execution, liquidity accounting, route execution, and cross-chain custody boundaries.
+One shared, ownerless vault per EVM chain. No owner, no proxy, no pause, no admin keys.
 
-## What is included
-
-- Foundry contracts and local test suites.
-- Robinhood Chain deployment and configuration scripts.
-- Pool fee accounting: 1% of gross swap output, allocated as 0.5% to the pool creator, 0.3% to eligible liquidity providers, and 0.2% to protocol treasury.
-- Interfaces for authenticated LayerZero V2 messaging and supported external route execution.
-
-## EVM network connectivity
-
-The Nullpools EVM network lineup includes Robinhood Chain, Ethereum, Base, and BNB Chain. Shared protocol contracts support a consistent market, liquidity, and routing model across EVM integrations.
+- `src/vault/NullpoolsVault.sol`: holds balances per account id, runs signed withdrawals, swaps and pool operations.
+  The account id is the hash of an ML-DSA-44 (FIPS 204) public key blob. Every order is verified on-chain.
+- `src/vault/IMLDSAVerifier.sol`: the signature verifier interface (verifier vendored under `third_party/`).
+- `src/vault/NullpoolsRouteExecutor.sol`: runs the swap route inside a withdrawal-bound call.
+- `src/vault/DepositForwarder.sol`: optional deposit-by-transfer address, one per account and token.
+- Pools: constant product, 1% of gross output (50% creator, 20% treasury, 30% LPs), immutable `TREASURY`.
 
 ## Build and test
 
-Requirements: Foundry with Solidity 0.8.26 and Node.js 20 or newer.
+Requirements: Foundry (Solidity 0.8.26, Cancun) and Node.js 20+.
 
 ```sh
 bash scripts/install-dependencies.sh
 forge build
 forge test
+node --test test-js/*.test.mjs   # from evm/test-js, after npm ci
 ```
 
-Tests exercise local contract behavior. They do not establish production deployment, external provider compatibility, configured peers, or end-to-end settlement.
+## Deploy
 
-## Deployment safety
+Anyone can deploy the vault on a chain from their own wallet. The addresses are the same on every chain
+(CREATE2 through the standard deterministic deployment proxy). See `deploy/` and the app's Chains page.
+Run `node deploy/check-chains.mjs` first to confirm a chain supports the opcodes the verifier needs.
 
-Deployment scripts target Robinhood Chain. They require operator-supplied addresses and signing configuration. Never commit private keys, populated environment files, keystores, deployment manifests, or RPC URLs containing credentials. A successful local build is not approval to broadcast transactions.
-
-See [`MAINNET_CONFIGURATION.md`](./MAINNET_CONFIGURATION.md) for the configuration model and verification gates.
+Never commit private keys, populated environment files, keystores or RPC URLs with credentials.
+The contracts are unaudited.
