@@ -37,4 +37,4 @@ The treasury is part of the vault's init code. Use the same treasury and salt on
 Run `cd deploy && npm ci && node check-chains.mjs` first to confirm a chain supports the opcodes the verifier needs.
 
 Never commit private keys, populated environment files, keystores or RPC URLs with credentials.
-The contracts are unaudited.
+*contract not audited yet, try with small amounts first*
