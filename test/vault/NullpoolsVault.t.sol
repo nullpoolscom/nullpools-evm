@@ -7,7 +7,7 @@ import {IMLDSAVerifier} from "../../src/vault/IMLDSAVerifier.sol";
 
 /// @dev Accepts any signature equal to keccak256("ok") so tests can toggle validity.
 contract MockVerifier is IMLDSAVerifier {
-    function verify(bytes calldata, bytes32, bytes calldata signature) external pure returns (bool) {
+    function verify(address, bytes calldata, bytes calldata signature) external pure returns (bool) {
         return keccak256(signature) == keccak256("ok");
     }
 }
@@ -52,7 +52,9 @@ contract NullpoolsVaultTest is Test {
     NullpoolsVault vault;
     MockToken token;
 
-    bytes publicKey = hex"aabbccdd";
+    // The account id is keccak256 of the 20,545-byte key blob. The mock verifier does not
+    // parse the blob, so any blob of the right length works as a key in these tests.
+    bytes publicKey;
     bytes32 account;
     address user = address(0xA11CE);
     address relayer = address(0xBEEF);
@@ -61,6 +63,8 @@ contract NullpoolsVaultTest is Test {
     function setUp() public {
         vault = new NullpoolsVault(new MockVerifier(), address(0xFEE));
         token = new MockToken();
+        publicKey = new bytes(20_545);
+        publicKey[0] = 0x01;
         account = keccak256(publicKey);
         token.mint(user, 1_000e18);
         vm.prank(user);
@@ -145,12 +149,33 @@ contract NullpoolsVaultTest is Test {
         assertFalse(vault.nonceUsed(account, 1));
     }
 
-    function test_withdrawWrongPublicKeyReverts() public {
+    function test_withdrawWrongKeyBlobReverts() public {
+        _deposit(100e18);
+        NullpoolsVault.Withdraw memory o = _order(10e18, 0, 1);
+        bytes memory other = new bytes(20_545);
+        other[0] = 0x02; // right length, hashes to a different account
+        vm.prank(relayer);
+        vm.expectRevert(NullpoolsVault.BadKeyBlob.selector);
+        vault.withdraw(o, other, bytes("ok"));
+    }
+
+    function test_withdrawWithoutRegisteredKeyReverts() public {
         _deposit(100e18);
         NullpoolsVault.Withdraw memory o = _order(10e18, 0, 1);
         vm.prank(relayer);
-        vm.expectRevert(NullpoolsVault.PublicKeyMismatch.selector);
-        vault.withdraw(o, hex"deadbeef", bytes("ok"));
+        vm.expectRevert(NullpoolsVault.KeyNotRegistered.selector);
+        vault.withdraw(o, hex"aabb", bytes("ok"));
+    }
+
+    function test_keyIsRegisteredOnceAndReused() public {
+        _deposit(100e18);
+        vm.prank(relayer);
+        vault.withdraw(_order(10e18, 0, 1), publicKey, bytes("ok"));
+        assertTrue(vault.keyOf(account) != address(0));
+        // second order needs no blob
+        vm.prank(relayer);
+        vault.withdraw(_order(10e18, 0, 2), bytes(""), bytes("ok"));
+        assertEq(token.balanceOf(recipient), 20e18);
     }
 
     function test_withdrawExpiredReverts() public {
@@ -217,6 +242,124 @@ contract NullpoolsVaultTest is Test {
         assertEq(recipient.balance, 1 ether);
         assertEq(relayer.balance, 0.005 ether);
         assertEq(vault.unaccountedBalance(address(0)), 0);
+    }
+
+
+    // ---------------------------------------------------------------------
+    // Pools
+    // ---------------------------------------------------------------------
+
+    function _sortedTokens() internal returns (MockToken t0, MockToken t1) {
+        MockToken a = new MockToken();
+        MockToken b = new MockToken();
+        (t0, t1) = address(a) < address(b) ? (a, b) : (b, a);
+        t0.mint(user, 10_000e18);
+        t1.mint(user, 10_000e18);
+        vm.startPrank(user);
+        t0.approve(address(vault), type(uint256).max);
+        t1.approve(address(vault), type(uint256).max);
+        vault.deposit(account, address(t0), 5_000e18);
+        vault.deposit(account, address(t1), 5_000e18);
+        vm.stopPrank();
+    }
+
+    function _createMarket(MockToken t0, MockToken t1, uint256 a0, uint256 a1, uint256 nonce)
+        internal
+        view
+        returns (NullpoolsVault.CreateMarket memory)
+    {
+        return NullpoolsVault.CreateMarket({
+            account: account,
+            token0: address(t0),
+            token1: address(t1),
+            amount0: a0,
+            amount1: a1,
+            feeSide: 0,
+            relayerFee: 0,
+            relayer: address(0),
+            nonce: nonce,
+            deadline: block.timestamp + 1 hours
+        });
+    }
+
+    function test_createMarketSeedsReserves() public {
+        (MockToken t0, MockToken t1) = _sortedTokens();
+        vm.prank(relayer);
+        vault.createMarket(_createMarket(t0, t1, 1_000e18, 1_000e18, 1), publicKey, bytes("ok"));
+        bytes32 id = vault.poolId(address(t0), address(t1));
+        (uint128 r0, uint128 r1,,,, bytes32 creator) = vault.pools(id);
+        assertEq(uint256(r0), 1_000e18);
+        assertEq(uint256(r1), 1_000e18);
+        assertEq(creator, account);
+        assertEq(vault.balanceOf(account, address(t0)), 4_000e18);
+        assertEq(vault.unaccountedBalance(address(t0)), 0);
+        assertEq(vault.unaccountedBalance(address(t1)), 0);
+    }
+
+    function test_createMarketRejectsUnsortedTokens() public {
+        (MockToken t0, MockToken t1) = _sortedTokens();
+        vm.prank(relayer);
+        vm.expectRevert(NullpoolsVault.UnsortedTokens.selector);
+        vault.createMarket(_createMarket(t1, t0, 1_000e18, 1_000e18, 1), publicKey, bytes("ok"));
+    }
+
+    function test_createMarketTwiceReverts() public {
+        (MockToken t0, MockToken t1) = _sortedTokens();
+        vm.prank(relayer);
+        vault.createMarket(_createMarket(t0, t1, 1_000e18, 1_000e18, 1), publicKey, bytes("ok"));
+        vm.prank(relayer);
+        vm.expectRevert(NullpoolsVault.PoolExists.selector);
+        vault.createMarket(_createMarket(t0, t1, 1_000e18, 1_000e18, 2), publicKey, bytes("ok"));
+    }
+
+    function test_poolSwapKeepsInvariantAndLedger() public {
+        (MockToken t0, MockToken t1) = _sortedTokens();
+        vm.prank(relayer);
+        vault.createMarket(_createMarket(t0, t1, 1_000e18, 1_000e18, 1), publicKey, bytes("ok"));
+        bytes32 id = vault.poolId(address(t0), address(t1));
+
+        NullpoolsVault.PoolSwap memory o = NullpoolsVault.PoolSwap({
+            account: account,
+            tokenIn: address(t0),
+            tokenOut: address(t1),
+            amountIn: 10e18,
+            minOut: 1,
+            relayerFee: 0,
+            relayer: address(0),
+            nonce: 2,
+            deadline: block.timestamp + 1 hours
+        });
+        uint256 before1 = vault.balanceOf(account, address(t1));
+        vm.prank(relayer);
+        vault.swapPool(o, bytes(""), bytes("ok"));
+
+        uint256 received = vault.balanceOf(account, address(t1)) - before1;
+        assertGt(received, 0);
+        assertLt(received, 10e18); // price impact plus the 1% pool fee
+        (uint128 r0, uint128 r1,,,,) = vault.pools(id);
+        assertGe(uint256(r0) * uint256(r1), 1_000e18 * 1_000e18); // k never shrinks
+        assertEq(vault.unaccountedBalance(address(t0)), 0);
+        assertEq(vault.unaccountedBalance(address(t1)), 0);
+    }
+
+    function test_poolSwapSlippageReverts() public {
+        (MockToken t0, MockToken t1) = _sortedTokens();
+        vm.prank(relayer);
+        vault.createMarket(_createMarket(t0, t1, 1_000e18, 1_000e18, 1), publicKey, bytes("ok"));
+        NullpoolsVault.PoolSwap memory o = NullpoolsVault.PoolSwap({
+            account: account,
+            tokenIn: address(t0),
+            tokenOut: address(t1),
+            amountIn: 10e18,
+            minOut: 10e18, // impossible: more than the input at a 1:1 pool with fees
+            relayerFee: 0,
+            relayer: address(0),
+            nonce: 2,
+            deadline: block.timestamp + 1 hours
+        });
+        vm.prank(relayer);
+        vm.expectRevert(NullpoolsVault.SlippageExceeded.selector);
+        vault.swapPool(o, bytes(""), bytes("ok"));
     }
 
     function testFuzz_ledgerMatchesBalance(uint96 dep, uint96 wd) public {
