@@ -59,7 +59,7 @@ contract NullpoolsVaultTest is Test {
     address recipient = address(0xCAFE);
 
     function setUp() public {
-        vault = new NullpoolsVault(new MockVerifier());
+        vault = new NullpoolsVault(new MockVerifier(), address(0xFEE));
         token = new MockToken();
         account = keccak256(publicKey);
         token.mint(user, 1_000e18);

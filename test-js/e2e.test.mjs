@@ -70,7 +70,7 @@ before(async () => {
     'vault/NullpoolsVault.sol': { content: src('vault/NullpoolsVault.sol') },
   });
   const VV = vc['vault/NullpoolsVault.sol'].NullpoolsVault;
-  vault = { abi: VV.abi, address: await deploy(dw, VV.abi, `0x${VV.evm.bytecode.object}`, [verifier]) };
+  vault = { abi: VV.abi, address: await deploy(dw, VV.abi, `0x${VV.evm.bytecode.object}`, [verifier, '0x00000000000000000000000000000000000000fe']) };
 
   // 3. a real key: noble keygen -> prepare.py -> blob; account = keccak256(blob)
   const kp = ml_dsa44.keygen(new Uint8Array(32).fill(9));
@@ -179,4 +179,76 @@ test('an account built entirely by the web library registers and withdraws on ch
   const r = await call(wallet(relayer), vault.address, vault.abi, 'withdraw', [order, acct.keyBlob, sig]);
   assert.equal(r.status, 'success');
   assert.equal(await rd(vault.address, vault.abi, 'balanceOf', [acct.accountId, ZERO]), parseEther('2') - parseEther('1.002'));
+});
+
+const TOKEN_SRC = `// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+contract Tok {
+  mapping(address=>uint256) public balanceOf; mapping(address=>mapping(address=>uint256)) public allowance;
+  function mint(address t,uint256 a) external { balanceOf[t]+=a; }
+  function approve(address s,uint256 a) external returns(bool){ allowance[msg.sender][s]=a; return true; }
+  function transfer(address t,uint256 a) external returns(bool){ balanceOf[msg.sender]-=a; balanceOf[t]+=a; return true; }
+  function transferFrom(address f,address t,uint256 a) external returns(bool){ allowance[f][msg.sender]-=a; balanceOf[f]-=a; balanceOf[t]+=a; return true; }
+}`;
+
+test('web library pool digests equal the contract digests', { skip: !hasWeb }, async () => {
+  const lib = await import(pathToFileURL(webLib).href);
+  const chainId = BigInt(await pub.getChainId());
+  const T0 = '0x0000000000000000000000000000000000000001', T1 = '0x0000000000000000000000000000000000000002';
+  const tail = { relayerFee: 3n, relayer: LOCAL[2].address, nonce: 41n, deadline: 123456789n };
+  const cm = { account, token0: T0, token1: T1, amount0: 11n, amount1: 22n, feeSide: 1, ...tail };
+  assert.equal(lib.createMarketDigest(chainId, vault.address, cm), await rd(vault.address, vault.abi, 'createMarketDigest', [cm]));
+  const al = { account, token0: T0, token1: T1, amount0Max: 5n, amount1Max: 6n, minShares: 2n, feeSide: 0, ...tail };
+  assert.equal(lib.addLiquidityDigest(chainId, vault.address, al), await rd(vault.address, vault.abi, 'addLiquidityDigest', [al]));
+  const rl = { account, token0: T0, token1: T1, shares: 9n, min0: 1n, min1: 2n, feeSide: 1, ...tail };
+  assert.equal(lib.removeLiquidityDigest(chainId, vault.address, rl), await rd(vault.address, vault.abi, 'removeLiquidityDigest', [rl]));
+  const ps = { account, tokenIn: T1, tokenOut: T0, amountIn: 8n, minOut: 7n, ...tail };
+  assert.equal(lib.poolSwapDigest(chainId, vault.address, ps), await rd(vault.address, vault.abi, 'poolSwapDigest', [ps]));
+  const cf = { account, token0: T0, token1: T1, feeSide: 1, ...tail };
+  assert.equal(lib.claimFeesDigest(chainId, vault.address, cf), await rd(vault.address, vault.abi, 'claimFeesDigest', [cf]));
+  assert.equal(lib.poolIdFor(T1, T0), await rd(vault.address, vault.abi, 'poolId', [T0, T1]));
+});
+
+test('real ML-DSA signatures: create a market, add liquidity, swap, remove, claim fees', { skip: !hasWeb }, async () => {
+  const lib = await import(pathToFileURL(webLib).href);
+  const out = compile(solc26, { 'tok.sol': { content: TOKEN_SRC } });
+  const tk = out['tok.sol'].Tok;
+  const hash = await wallet(deployer).deployContract({ abi: tk.abi, bytecode: `0x${tk.evm.bytecode.object}`, chain: null });
+  const token = { abi: tk.abi, address: (await pub.waitForTransactionReceipt({ hash })).contractAddress };
+  const acct = lib.accountFromSeed(new Uint8Array(32).fill(33));
+  await call(wallet(deployer), token.address, token.abi, 'mint', [user.address, 10n ** 24n]);
+  await call(wallet(user), token.address, token.abi, 'approve', [vault.address, 2n ** 255n]);
+  await call(wallet(user), vault.address, vault.abi, 'deposit', [acct.accountId, token.address, 10n ** 23n]);
+  await call(wallet(user), vault.address, vault.abi, 'deposit', [acct.accountId, ZERO, parseEther('20')], parseEther('20'));
+  const chainId = BigInt(await pub.getChainId());
+  const dl = () => BigInt(Math.floor(Date.now() / 1000) + 3600);
+  let n = 100n;
+  const t = () => ({ relayerFee: 0n, relayer: ZERO, nonce: ++n, deadline: dl() });
+  const run = async (fn, order, digest, first = false) => {
+    const sig = acct.sign(digest);
+    const r = await call(wallet(relayer), vault.address, vault.abi, fn, [order, first ? acct.keyBlob : '0x', sig]);
+    assert.equal(r.status, 'success');
+  };
+  // native (token0) / token (token1): 10 ETH against 40,000 tokens
+  const cm = { account: acct.accountId, token0: ZERO, token1: token.address, amount0: parseEther('10'), amount1: 40_000n * 10n ** 18n, feeSide: 0, ...t() };
+  await run('createMarket', cm, lib.createMarketDigest(chainId, vault.address, cm), true);
+  const id = lib.poolIdFor(ZERO, token.address);
+  let p = await rd(vault.address, vault.abi, 'pools', [id]);
+  assert.equal(p[0], parseEther('10'));
+  assert.equal(p[5], acct.accountId);
+  const ps = { account: acct.accountId, tokenIn: ZERO, tokenOut: token.address, amountIn: parseEther('1'), minOut: 1n, ...t() };
+  await run('swapPool', ps, lib.poolSwapDigest(chainId, vault.address, ps));
+  p = await rd(vault.address, vault.abi, 'pools', [id]);
+  assert.ok(p[4] > 0n, 'creator fee accrued on the token side');
+  const al = { account: acct.accountId, token0: ZERO, token1: token.address, amount0Max: parseEther('1'), amount1Max: 10_000n * 10n ** 18n, minShares: 1n, feeSide: 0, ...t() };
+  await run('addLiquidity', al, lib.addLiquidityDigest(chainId, vault.address, al));
+  const held = await rd(vault.address, vault.abi, 'sharesOf', [id, acct.accountId]);
+  const rl = { account: acct.accountId, token0: ZERO, token1: token.address, shares: held / 2n, min0: 0n, min1: 0n, feeSide: 0, ...t() };
+  await run('removeLiquidity', rl, lib.removeLiquidityDigest(chainId, vault.address, rl));
+  const before = await rd(vault.address, vault.abi, 'balanceOf', [acct.accountId, token.address]);
+  const cf = { account: acct.accountId, token0: ZERO, token1: token.address, feeSide: 1, ...t() };
+  await run('claimFees', cf, lib.claimFeesDigest(chainId, vault.address, cf));
+  assert.ok((await rd(vault.address, vault.abi, 'balanceOf', [acct.accountId, token.address])) > before);
+  assert.equal(await rd(vault.address, vault.abi, 'unaccountedBalance', [token.address]), 0n);
+  assert.equal(await rd(vault.address, vault.abi, 'unaccountedBalance', [ZERO]), 0n);
 });

@@ -29,7 +29,7 @@ test('deposit, read state, signed withdraw through self-relay, replay and cancel
 
   const artifacts = buildArtifacts();
   await provider.request({ method: 'hardhat_setCode', params: [CREATE2_PROXY, CREATE2_PROXY_RUNTIME] });
-  const { vault } = await execute(pub, wallet(deployer), plan(artifacts));
+  const { vault } = await execute(pub, wallet(deployer), plan(artifacts, undefined, undefined, '0x00000000000000000000000000000000000000fe'));
   const chainId = await pub.getChainId();
 
   const account = accountFromSeed(new Uint8Array(32).fill(33));

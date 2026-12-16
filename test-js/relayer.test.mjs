@@ -28,7 +28,7 @@ test('relayer executes a real signed withdraw, earns the fee, and skips bad or f
   const { relayOne, runOnce, defaultPolicy } = await import(join(root, 'relayer', 'src', 'relayer.ts'));
 
   const artifacts = buildArtifacts();
-  const p = plan(artifacts);
+  const p = plan(artifacts, undefined, undefined, '0x00000000000000000000000000000000000000fe');
   await provider.request({ method: 'hardhat_setCode', params: [CREATE2_PROXY, CREATE2_PROXY_RUNTIME] });
   const out = await execute(pub, wallet(deployer), p);
   const vault = out.vault;

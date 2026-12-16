@@ -1,0 +1,522 @@
+[
+ {
+  "id": "robinhood",
+  "name": "Robinhood Chain",
+  "chainId": 4663,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "ethereum",
+  "name": "Ethereum",
+  "chainId": 1,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "explorer": "https://etherscan.io",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "hyperevm",
+  "name": "HyperEVM",
+  "chainId": 999,
+  "native": {
+   "symbol": "HYPE",
+   "name": "HYPE"
+  },
+  "rpc": "https://rpc.hyperliquid.xyz/evm",
+  "explorer": "https://hyperevmscan.io",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "elysium",
+  "name": "Elysium",
+  "chainId": 99901,
+  "native": {
+   "symbol": "HYPE",
+   "name": "HYPE"
+  },
+  "rpc": "https://rpc.elysium.kinetiq.xyz",
+  "explorer": null,
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "bnb",
+  "name": "BNB Chain",
+  "chainId": 56,
+  "native": {
+   "symbol": "BNB",
+   "name": "BNB Chain Native Token"
+  },
+  "rpc": "https://bsc-rpc.publicnode.com",
+  "explorer": "https://bscscan.com",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "base",
+  "name": "Base",
+  "chainId": 8453,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://base-rpc.publicnode.com",
+  "explorer": "https://basescan.org",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "polygon",
+  "name": "Polygon",
+  "chainId": 137,
+  "native": {
+   "symbol": "POL",
+   "name": "POL"
+  },
+  "rpc": "https://polygon-bor-rpc.publicnode.com",
+  "explorer": "https://polygonscan.com",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "arbitrum",
+  "name": "Arbitrum One",
+  "chainId": 42161,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://arbitrum-one-rpc.publicnode.com",
+  "explorer": "https://arbiscan.io",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "optimism",
+  "name": "Optimism",
+  "chainId": 10,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://optimism-rpc.publicnode.com",
+  "explorer": "https://optimistic.etherscan.io",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "linea",
+  "name": "Linea",
+  "chainId": 59144,
+  "native": {
+   "symbol": "ETH",
+   "name": "Linea Ether"
+  },
+  "rpc": "https://linea-rpc.publicnode.com",
+  "explorer": "https://lineascan.build",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "scroll",
+  "name": "Scroll",
+  "chainId": 534352,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://scroll-rpc.publicnode.com",
+  "explorer": "https://scrollscan.com",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "blast",
+  "name": "Blast",
+  "chainId": 81457,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://blast-rpc.publicnode.com",
+  "explorer": "https://blastscan.io",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "mantle",
+  "name": "Mantle",
+  "chainId": 5000,
+  "native": {
+   "symbol": "MNT",
+   "name": "Mantle"
+  },
+  "rpc": "https://mantle-rpc.publicnode.com",
+  "explorer": "https://mantlescan.xyz",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "mode",
+  "name": "Mode",
+  "chainId": 34443,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://mainnet.mode.network",
+  "explorer": "https://explorer.mode.network",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "zora",
+  "name": "Zora",
+  "chainId": 7777777,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc.zora.energy",
+  "explorer": "https://explorer.zora.energy",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "taiko",
+  "name": "Taiko",
+  "chainId": 167000,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://taiko-rpc.publicnode.com",
+  "explorer": "https://taikoscan.io",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "manta",
+  "name": "Manta Pacific",
+  "chainId": 169,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://pacific-rpc.manta.network/http",
+  "explorer": "https://pacific-explorer.manta.network",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "fraxtal",
+  "name": "Fraxtal",
+  "chainId": 252,
+  "native": {
+   "symbol": "FRAX",
+   "name": "Frax"
+  },
+  "rpc": "https://fraxtal-rpc.publicnode.com",
+  "explorer": "https://fraxscan.com",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "ink",
+  "name": "Ink",
+  "chainId": 57073,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc-gel.inkonchain.com",
+  "explorer": "https://explorer.inkonchain.com",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "unichain",
+  "name": "Unichain",
+  "chainId": 130,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://unichain-rpc.publicnode.com",
+  "explorer": "https://uniscan.xyz",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "worldchain",
+  "name": "World Chain",
+  "chainId": 480,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://worldchain-mainnet.g.alchemy.com/public",
+  "explorer": "https://worldscan.org",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "soneium",
+  "name": "Soneium",
+  "chainId": 1868,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc.soneium.org",
+  "explorer": "https://soneium.blockscout.com",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "lisk",
+  "name": "Lisk",
+  "chainId": 1135,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc.api.lisk.com",
+  "explorer": "https://blockscout.lisk.com",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "opbnb",
+  "name": "opBNB",
+  "chainId": 204,
+  "native": {
+   "symbol": "BNB",
+   "name": "BNB Chain Native Token"
+  },
+  "rpc": "https://opbnb-rpc.publicnode.com",
+  "explorer": "https://opbnbscan.com",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "katana",
+  "name": "Katana",
+  "chainId": 747474,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://rpc.katana.network",
+  "explorer": "https://katanascan.com",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "avalanche",
+  "name": "Avalanche C-Chain",
+  "chainId": 43114,
+  "native": {
+   "symbol": "AVAX",
+   "name": "Avalanche"
+  },
+  "rpc": "https://avalanche-c-chain-rpc.publicnode.com",
+  "explorer": "https://snowscan.xyz",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "gnosis",
+  "name": "Gnosis",
+  "chainId": 100,
+  "native": {
+   "symbol": "XDAI",
+   "name": "xDAI"
+  },
+  "rpc": "https://gnosis-rpc.publicnode.com",
+  "explorer": "https://gnosisscan.io",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "celo",
+  "name": "Celo",
+  "chainId": 42220,
+  "native": {
+   "symbol": "CELO",
+   "name": "CELO"
+  },
+  "rpc": "https://forno.celo.org",
+  "explorer": "https://celoscan.io",
+  "l2": true,
+  "compat": "confirmed"
+ },
+ {
+  "id": "sonic",
+  "name": "Sonic",
+  "chainId": 146,
+  "native": {
+   "symbol": "S",
+   "name": "Sonic"
+  },
+  "rpc": "https://sonic-rpc.publicnode.com",
+  "explorer": "https://sonicscan.org",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "cronos",
+  "name": "Cronos",
+  "chainId": 25,
+  "native": {
+   "symbol": "CRO",
+   "name": "Cronos"
+  },
+  "rpc": "https://cronos-evm-rpc.publicnode.com",
+  "explorer": "https://explorer.cronos.com",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "moonbeam",
+  "name": "Moonbeam",
+  "chainId": 1284,
+  "native": {
+   "symbol": "GLMR",
+   "name": "Glimmer"
+  },
+  "rpc": "https://moonbeam-rpc.publicnode.com",
+  "explorer": "https://moonbeam.subscan.io",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "moonriver",
+  "name": "Moonriver",
+  "chainId": 1285,
+  "native": {
+   "symbol": "MOVR",
+   "name": "Moonriver"
+  },
+  "rpc": "https://moonriver-rpc.publicnode.com",
+  "explorer": "https://moonriver.subscan.io",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "aurora",
+  "name": "Aurora",
+  "chainId": 1313161554,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://mainnet.aurora.dev",
+  "explorer": "https://explorer.aurora.dev",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "sei",
+  "name": "Sei",
+  "chainId": 1329,
+  "native": {
+   "symbol": "SEI",
+   "name": "Sei"
+  },
+  "rpc": "https://evm-rpc.sei-apis.com",
+  "explorer": "https://seiscan.io",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "berachain",
+  "name": "Berachain",
+  "chainId": 80094,
+  "native": {
+   "symbol": "BERA",
+   "name": "BERA Token"
+  },
+  "rpc": "https://berachain-rpc.publicnode.com",
+  "explorer": "https://berascan.com",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "flare",
+  "name": "Flare",
+  "chainId": 14,
+  "native": {
+   "symbol": "FLR",
+   "name": "Flare"
+  },
+  "rpc": "https://flare-api.flare.network/ext/C/rpc",
+  "explorer": "https://flare-explorer.flare.network",
+  "l2": false,
+  "compat": "confirmed"
+ },
+ {
+  "id": "core",
+  "name": "Core",
+  "chainId": 1116,
+  "native": {
+   "symbol": "CORE",
+   "name": "Core Blockchain Native Token"
+  },
+  "rpc": "https://rpc.coredao.org",
+  "explorer": "https://scan.coredao.org",
+  "l2": false,
+  "compat": "check"
+ },
+ {
+  "id": "monad",
+  "name": "Monad",
+  "chainId": 143,
+  "native": {
+   "symbol": "MON",
+   "name": "Monad"
+  },
+  "rpc": "https://rpc.monad.xyz",
+  "explorer": "https://monadvision.com",
+  "l2": false,
+  "compat": "expected"
+ },
+ {
+  "id": "megaeth",
+  "name": "MegaETH",
+  "chainId": 4326,
+  "native": {
+   "symbol": "ETH",
+   "name": "Ether"
+  },
+  "rpc": "https://mainnet.megaeth.com/rpc",
+  "explorer": "https://mega.etherscan.io",
+  "l2": true,
+  "compat": "expected"
+ },
+ {
+  "id": "plasma",
+  "name": "Plasma",
+  "chainId": 9745,
+  "native": {
+   "symbol": "XPL",
+   "name": "Plasma"
+  },
+  "rpc": "https://rpc.plasma.to",
+  "explorer": "https://plasmascan.to",
+  "l2": false,
+  "compat": "expected"
+ }
+]

@@ -71,13 +71,16 @@ export const create2Address = (salt, initCode, proxy = CREATE2_PROXY) =>
 const ctorArg = (address) => encodeAbiParameters([{ type: 'address' }], [address]);
 
 /** Init codes and resulting addresses for helper -> verifier -> vault. Pure; needs no key or network. */
-export function plan(artifacts, label = DEFAULT_SALT_LABEL, proxy = CREATE2_PROXY) {
+export function plan(artifacts, label = DEFAULT_SALT_LABEL, proxy = CREATE2_PROXY, treasury) {
+  if (!treasury || !/^0x[0-9a-fA-F]{40}$/.test(treasury) || /^0x0{40}$/.test(treasury)) {
+    throw new Error('A non-zero treasury address is required. It receives 20% of pool fees and cannot be changed after deployment.');
+  }
   const salt = saltFor(label);
   const helperInit = artifacts.helperInit;
   const helper = create2Address(salt, helperInit, proxy);
   const verifierInit = concatHex([artifacts.verifier.bytecode, ctorArg(helper)]);
   const verifier = create2Address(salt, verifierInit, proxy);
-  const vaultInit = concatHex([artifacts.vault.bytecode, ctorArg(verifier)]);
+  const vaultInit = concatHex([artifacts.vault.bytecode, encodeAbiParameters([{ type: 'address' }, { type: 'address' }], [verifier, treasury])]);
   const vault = create2Address(salt, vaultInit, proxy);
   return {
     salt,
@@ -118,6 +121,29 @@ export async function execute(pub, wallet, p, log = () => {}) {
     out[step.name] = step.address;
   }
   return out;
+}
+
+/** The file the web app uses to let anyone activate a chain from their own wallet (they pay the gas). */
+export function activationFile(p) {
+  return { version: 1, salt: p.salt, proxy: p.proxy, vault: p.steps[p.steps.length - 1].address, steps: p.steps.map((s) => ({ name: s.name, address: s.address, initCode: s.initCode })) };
+}
+
+/** Init code that runs one MCOPY and returns 0x01. As an eth_call it succeeds only on chains with the Cancun opcodes. */
+export const MCOPY_PROBE = '0x60016000536001600060205e60016020f3';
+
+/** Read-only checks for one chain: right chain id, CREATE2 proxy present, MCOPY works. */
+export async function preflight(pub, expectedChainId, proxy = CREATE2_PROXY) {
+  const res = { chainId: null, proxy: false, mcopy: false, error: null };
+  try {
+    res.chainId = await pub.getChainId();
+    const code = await pub.getCode({ address: proxy });
+    res.proxy = !!code && code !== '0x';
+    try { res.mcopy = (await pub.call({ data: MCOPY_PROBE })).data === '0x01'; } catch { res.mcopy = false; }
+  } catch (e) {
+    res.error = String(e.shortMessage ?? e.message ?? e).split('\n')[0];
+  }
+  res.ok = res.chainId === expectedChainId && res.proxy && res.mcopy;
+  return res;
 }
 
 export { pad };
