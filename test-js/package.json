@@ -2,6 +2,20 @@
   "name": "nullpools-evm-js-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test vault.test.mjs" },
-  "devDependencies": { "ganache": "7.9.2", "solc": "0.8.26", "viem": "2.57.10" }
+  "scripts": {
+    "test": "node --test vault.test.mjs",
+    "test:e2e": "node --import tsx --test --test-timeout=900000 e2e.test.mjs deploy.test.mjs relayer.test.mjs",
+    "test:relayer": "node --import tsx --test --test-timeout=900000 relayer.test.mjs"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2",
+    "hardhat": "^2.26.0",
+    "solc": "0.8.26",
+    "tsx": "^4.23.16",
+    "viem": "2.57.10"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.0",
+    "solc830": "npm:solc@^0.8.30"
+  }
 }

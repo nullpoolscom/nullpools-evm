@@ -5,8 +5,9 @@ import {IMLDSAVerifier} from "./IMLDSAVerifier.sol";
 import {NullpoolsRouteExecutor} from "./NullpoolsRouteExecutor.sol";
 
 /// @title NullpoolsVault
-/// @notice Ownerless, non-upgradeable shared vault. Accounts are keyed by the hash of an
-/// ML-DSA public key. Funds move only with a valid ML-DSA signature from that key.
+/// @notice Ownerless, non-upgradeable shared vault. An account id is keccak256 of the prepared
+/// ML-DSA-44 public-key blob (20,545 bytes). Funds move only with a valid ML-DSA signature from
+/// that key. The blob is deployed once as a data contract, by anyone, inside the first action.
 /// @dev DRAFT, phase 1 (deposit, withdraw, relayer fee). Not audited and not yet compiled
 /// or tested against a real verifier. There is no owner, no proxy, no pause and no admin
 /// function. Anything configurable is an immutable set in the constructor.
@@ -17,6 +18,12 @@ import {NullpoolsRouteExecutor} from "./NullpoolsRouteExecutor.sol";
 /// - Token issuers with a blacklist can freeze this contract's balance of their token.
 /// - Per-asset deposit caps are not implemented in this phase.
 contract NullpoolsVault {
+    /// @notice Length of the prepared public-key blob the verifier reads from code.
+    uint256 public constant KEY_BLOB_LENGTH = 20_545;
+
+    /// @notice account id => data contract holding that account's prepared key (0 = not registered).
+    mapping(bytes32 => address) public keyOf;
+
     /// @notice Native asset marker.
     address public constant NATIVE = address(0);
 
@@ -92,6 +99,7 @@ contract NullpoolsVault {
         uint256 relayerFee,
         uint256 nonce
     );
+    event KeyRegistered(bytes32 indexed account, address blob);
     event NonceCancelled(bytes32 indexed account, uint256 nonce);
 
     error Reentrancy();
@@ -116,6 +124,9 @@ contract NullpoolsVault {
     error BalanceDecreased();
     error SlippageExceeded();
     error NativeNotAccepted();
+    error KeyNotRegistered();
+    error BadKeyBlob();
+    error KeyDeployFailed();
 
     modifier nonReentrant() {
         if (_locked != 1) revert Reentrancy();
@@ -164,9 +175,9 @@ contract NullpoolsVault {
 
     /// @notice Execute a signed withdrawal. Anyone may submit; the relayer fee goes to msg.sender.
     /// @param order The withdrawal terms the account owner signed.
-    /// @param publicKey ML-DSA public key; keccak256(publicKey) must equal order.account.
+    /// @param keyBlob Prepared key blob. Pass empty if the account is already registered.
     /// @param signature ML-DSA signature over `withdrawDigest(order)`.
-    function withdraw(Withdraw calldata order, bytes calldata publicKey, bytes calldata signature)
+    function withdraw(Withdraw calldata order, bytes calldata keyBlob, bytes calldata signature)
         external
         nonReentrant
     {
@@ -175,12 +186,12 @@ contract NullpoolsVault {
         if (block.timestamp > order.deadline) revert Expired();
         if (order.relayer != address(0) && order.relayer != msg.sender) revert WrongRelayer();
         if (order.relayerFee * 10_000 > order.amount * MAX_RELAYER_FEE_BPS) revert FeeTooHigh();
-        if (keccak256(publicKey) != order.account) revert PublicKeyMismatch();
+        address blob = _ensureKey(order.account, keyBlob);
 
         // Check-and-set the nonce before the (expensive) signature check so replays fail early.
         _useNonce(order.account, order.nonce);
 
-        if (!VERIFIER.verify(publicKey, withdrawDigest(order), signature)) revert BadSignature();
+        if (!VERIFIER.verify(blob, abi.encodePacked(withdrawDigest(order)), signature)) revert BadSignature();
 
         uint256 total = order.amount + order.relayerFee;
         uint256 bal = balanceOf[order.account][order.token];
@@ -208,7 +219,7 @@ contract NullpoolsVault {
         Swap calldata o,
         address target,
         bytes calldata data,
-        bytes calldata publicKey,
+        bytes calldata keyBlob,
         bytes calldata signature
     ) external nonReentrant {
         if (o.tokenIn == o.tokenOut) revert SameToken();
@@ -216,12 +227,12 @@ contract NullpoolsVault {
         if (block.timestamp > o.deadline) revert Expired();
         if (o.relayer != address(0) && o.relayer != msg.sender) revert WrongRelayer();
         if (o.relayerFee * 10_000 > o.amountIn * MAX_RELAYER_FEE_BPS) revert FeeTooHigh();
-        if (keccak256(publicKey) != o.account) revert PublicKeyMismatch();
         if (target == address(0) || target == address(this) || target == address(EXECUTOR)) revert BadTarget();
         if (keccak256(abi.encode(target, data)) != o.routeHash) revert BadRoute();
 
+        address blob = _ensureKey(o.account, keyBlob);
         _useNonce(o.account, o.nonce);
-        if (!VERIFIER.verify(publicKey, swapDigest(o), signature)) revert BadSignature();
+        if (!VERIFIER.verify(blob, abi.encodePacked(swapDigest(o)), signature)) revert BadSignature();
 
         uint256 bal = balanceOf[o.account][o.tokenIn];
         if (bal < o.amountIn + o.relayerFee) revert InsufficientBalance();
@@ -260,12 +271,12 @@ contract NullpoolsVault {
 
     /// @notice Burn a nonce so a signed-but-unsent order can no longer be executed.
     /// @dev Same authorization as any other action: a signature over the cancel digest.
-    function cancelNonce(bytes32 account, uint256 nonce, bytes calldata publicKey, bytes calldata signature)
+    function cancelNonce(bytes32 account, uint256 nonce, bytes calldata keyBlob, bytes calldata signature)
         external
     {
-        if (keccak256(publicKey) != account) revert PublicKeyMismatch();
+        address blob = _ensureKey(account, keyBlob);
         _useNonce(account, nonce);
-        if (!VERIFIER.verify(publicKey, cancelDigest(account, nonce), signature)) revert BadSignature();
+        if (!VERIFIER.verify(blob, abi.encodePacked(cancelDigest(account, nonce)), signature)) revert BadSignature();
         emit NonceCancelled(account, nonce);
     }
 
@@ -329,6 +340,28 @@ contract NullpoolsVault {
     // ---------------------------------------------------------------------
     // Internals
     // ---------------------------------------------------------------------
+
+    /// @dev Returns the key data contract for `account`, deploying it from `keyBlob` the first time.
+    /// The account id is keccak256(blob), so a blob can only ever be registered under its own hash.
+    /// Anyone may register any blob; a blob that is not a genuine ML-DSA key only creates an
+    /// account whose funds nobody should deposit into (clients derive the blob themselves).
+    function _ensureKey(bytes32 account, bytes calldata keyBlob) private returns (address blob) {
+        blob = keyOf[account];
+        if (blob != address(0)) return blob;
+        if (keyBlob.length != KEY_BLOB_LENGTH) revert KeyNotRegistered();
+        if (keccak256(keyBlob) != account) revert BadKeyBlob();
+
+        // Init code: PUSH2 len, DUP1, PUSH1 0x0c, PUSH1 0, CODECOPY, PUSH1 0, RETURN, then the blob.
+        bytes memory init = abi.encodePacked(
+            hex"61", uint16(KEY_BLOB_LENGTH), hex"80600c6000396000f3", keyBlob
+        );
+        assembly ("memory-safe") {
+            blob := create2(0, add(init, 0x20), mload(init), account)
+        }
+        if (blob == address(0)) revert KeyDeployFailed();
+        keyOf[account] = blob;
+        emit KeyRegistered(account, blob);
+    }
 
     function _useNonce(bytes32 account, uint256 nonce) private {
         uint256 word = nonce >> 8;

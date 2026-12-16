@@ -1,0 +1,14 @@
+{
+  "name": "nullpools-deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "node deploy.mjs plan",
+    "deploy": "node deploy.mjs deploy"
+  },
+  "dependencies": {
+    "solc": "0.8.26",
+    "solc830": "npm:solc@0.8.30",
+    "viem": "2.57.10"
+  }
+}

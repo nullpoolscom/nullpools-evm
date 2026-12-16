@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-/// @notice Minimal ML-DSA verifier interface used by the ownerless vault.
-/// @dev Real verifiers (for example an ML-DSA-44 implementation) rarely match this exact
-/// ABI, so deploy a thin stateless adapter that does. The vault stores the adapter address
-/// as an immutable, so the adapter and the verifier behind it cannot be swapped later.
+/// @notice Interface of the FIPS 204 ML-DSA-44 verifier from fireblocks-labs/evm-ml-dsa-verifier
+/// (MIT, unaudited research code at the time of writing).
+/// @dev Semantics: pure ML-DSA-44 with an EMPTY context string, signature is the standard
+/// 2420-byte encoding, and `pkBlob` is the address of a data contract whose code is exactly the
+/// output of that project's prepare/prepare.py for a 1312-byte public key (20,545 bytes).
 interface IMLDSAVerifier {
-    /// @param publicKey ML-DSA public key bytes (ML-DSA-44: 1312 bytes).
-    /// @param message 32-byte digest that was signed.
-    /// @param signature ML-DSA signature bytes (ML-DSA-44: about 2420 bytes).
-    /// @return valid True only when the signature verifies for the key and digest.
-    function verify(bytes calldata publicKey, bytes32 message, bytes calldata signature)
+    function verify(address pkBlob, bytes calldata message, bytes calldata signature)
         external
         view
-        returns (bool valid);
+        returns (bool accepted);
 }

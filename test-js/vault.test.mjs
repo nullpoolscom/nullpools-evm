@@ -19,7 +19,7 @@ const mockSrc = `// SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 import {IMLDSAVerifier} from "vault/IMLDSAVerifier.sol";
 contract MockVerifier is IMLDSAVerifier {
-  function verify(bytes calldata, bytes32, bytes calldata s) external pure returns (bool) { return keccak256(s) == keccak256("ok"); }
+  function verify(address, bytes calldata, bytes calldata s) external pure returns (bool) { return keccak256(s) == keccak256("ok"); }
 }
 contract MockDex {
   // pays out of tokenOut for whatever amountIn of tokenIn it can pull from the caller
@@ -69,7 +69,7 @@ const provider = ganache.provider({ logging: { quiet: true }, chain: { hardfork:
 const transport = custom({ request: ({ method, params }) => provider.request({ method: method === 'wallet_sendTransaction' ? 'eth_sendTransaction' : method, params }) });
 const pub = createPublicClient({ transport });
 
-const publicKey = '0xaabbccdd';
+const publicKey = toHex(Uint8Array.from({ length: 20545 }, (_, i) => (i * 31 + 7) & 255)); // stand-in key blob
 const account = keccak256(publicKey);
 const OK = toHex('ok');
 let accounts, user, relayer, recipient, vault, token, token2, dex, verifier;
@@ -90,6 +90,7 @@ const expectRevert = async (p, name) => {
   const blob = JSON.stringify(err, (_, v) => (typeof v === 'bigint' ? v.toString() : v)) + String(err?.message) + String(err?.cause?.message);
   assert.ok(blob.toLowerCase().includes(selector.slice(2).toLowerCase()) || blob.includes(name), `expected ${name} (${selector}); got: ${blob.slice(0, 300)}`);
 };
+const ZERO0 = '0x0000000000000000000000000000000000000000';
 let nonce = 0n;
 const order = (o = {}) => ({
   account, token: token.address, amount: 10n ** 19n, to: recipient, relayerFee: 0n,
@@ -153,8 +154,23 @@ test('bad signature reverts and does not burn the nonce', async () => {
   assert.equal(await rd(vault.address, vault.abi, 'nonceUsed', [account, o.nonce]), false);
 });
 
-test('wrong public key reverts', async () => {
-  await expectRevert(withdraw(order(), '0xdeadbeef'), 'PublicKeyMismatch');
+test('unregistered account needs a matching key blob', async () => {
+  const other = toHex(Uint8Array.from({ length: 20545 }, (_, i) => (i * 17 + 3) & 255));
+  // account id belongs to `other`, but we pass the registered stand-in blob -> hash mismatch
+  const o = order({ account: keccak256(other) });
+  await expectRevert(withdraw(o, publicKey), 'BadKeyBlob');
+  await expectRevert(withdraw(o, '0x'), 'KeyNotRegistered');
+});
+
+test('registration happens inside the first action and is reused', async () => {
+  const fresh = toHex(Uint8Array.from({ length: 20545 }, (_, i) => (i * 13 + 5) & 255));
+  const acc = keccak256(fresh);
+  await send(w.user, vault.address, vault.abi, 'deposit', [acc, token.address, 10n ** 19n]);
+  assert.equal(await rd(vault.address, vault.abi, 'keyOf', [acc]), ZERO0);
+  await withdraw(order({ account: acc, amount: 10n ** 18n }), fresh);
+  assert.notEqual(await rd(vault.address, vault.abi, 'keyOf', [acc]), ZERO0);
+  // second action with an empty blob works because the key is stored
+  await withdraw(order({ account: acc, amount: 10n ** 18n }), '0x');
 });
 
 test('expired order reverts', async () => {
