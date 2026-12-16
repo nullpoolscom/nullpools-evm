@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test vault.test.mjs",
     "test:e2e": "node --import tsx --test --test-timeout=900000 e2e.test.mjs deploy.test.mjs relayer.test.mjs",
+    "test:exchange": "node --import tsx --test --test-timeout=900000 exchange.test.mjs",
     "test:relayer": "node --import tsx --test --test-timeout=900000 relayer.test.mjs"
   },
   "devDependencies": {

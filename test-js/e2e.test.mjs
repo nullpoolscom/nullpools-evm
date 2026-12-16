@@ -126,6 +126,18 @@ test('a signature for different terms is rejected', async () => {
   await assert.rejects(call(wallet(relayer), vault.address, vault.abi, 'withdraw', [tampered, '0x', sig]));
 });
 
+test('a relayer cannot redirect a withdrawal to another address', async () => {
+  const signed = mkOrder(6, parseEther('0.1'));
+  const sig = await sign(signed);
+  const attacker = '0x00000000000000000000000000000000000000a7';
+  const redirected = { ...signed, to: attacker };
+  const before = await pub.getBalance({ address: attacker });
+  await assert.rejects(call(wallet(relayer), vault.address, vault.abi, 'withdraw', [redirected, '0x', sig]));
+  assert.equal(await pub.getBalance({ address: attacker }), before);
+  // Neither can it raise the fee it earns beyond what the sender signed.
+  await assert.rejects(call(wallet(relayer), vault.address, vault.abi, 'withdraw', [{ ...signed, relayerFee: signed.relayerFee + 1n }, '0x', sig]));
+});
+
 test('a different key cannot sign for this account', async () => {
   const other = ml_dsa44.keygen(new Uint8Array(32).fill(5));
   const order = mkOrder(5);
