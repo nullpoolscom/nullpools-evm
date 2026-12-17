@@ -91,8 +91,17 @@ contract DepositForwarderTest is Test {
         assertEq(token.allowance(address(f), address(vault)), 0);
     }
 
-    function test_feeOnTransferRevertsAndKeepsFunds() public {
+    function test_taxTokenIsCreditedWhatArrives() public {
         token.setFeeBps(100);
+        address addr = _predict(address(token));
+        token.mint(addr, 1000);
+        _claim(address(token));
+        assertEq(vault.balanceOf(ACCOUNT, address(token)), 990);
+        assertEq(token.balanceOf(addr), 0);
+    }
+
+    function test_taxAboveFivePercentRevertsAndKeepsFunds() public {
+        token.setFeeBps(600);
         address addr = _predict(address(token));
         token.mint(addr, 1000);
         vm.expectRevert();

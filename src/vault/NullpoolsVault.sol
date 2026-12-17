@@ -44,8 +44,8 @@ contract NullpoolsVault {
 
     // ---- pools ----
     uint256 public constant POOL_FEE_BPS = 100; // 1% of the gross output
-    uint256 public constant CREATOR_FEE_PCT = 50; // of the pool fee
-    uint256 public constant TREASURY_FEE_PCT = 20; // of the pool fee; the rest (30%) stays in the pool for LPs
+    uint256 public constant CREATOR_FEE_PCT = 10; // of the pool fee (0.1% of the output)
+    uint256 public constant TREASURY_FEE_PCT = 20; // of the pool fee (0.2% of the output); the rest (70%) stays in the pool for LPs
     uint256 public constant MINIMUM_LIQUIDITY = 1000;
     uint256 public constant MAX_RESERVE = type(uint112).max;
 
@@ -171,7 +171,11 @@ contract NullpoolsVault {
     error ZeroAccount();
     error WrongNativeValue();
     error NativeValueNotAllowed();
+    /// @notice Largest share of a token deposit that may be lost to a transfer tax, in basis points.
+    uint256 public constant MAX_DEPOSIT_LOSS_BPS = 500;
+
     error TransferAmountMismatch();
+    error DepositLossTooHigh();
     error TransferFailed();
     error Expired();
     error WrongRelayer();
@@ -226,6 +230,7 @@ contract NullpoolsVault {
     function deposit(bytes32 account, address token, uint256 amount) external payable nonReentrant {
         if (account == bytes32(0)) revert ZeroAccount();
         if (amount == 0) revert ZeroAmount();
+        uint256 requested = amount;
 
         if (token == NATIVE) {
             if (msg.value != amount) revert WrongNativeValue();
@@ -233,7 +238,11 @@ contract NullpoolsVault {
             if (msg.value != 0) revert NativeValueNotAllowed();
             uint256 beforeBal = _erc20Balance(token);
             _safeTransferFrom(token, msg.sender, address(this), amount);
-            if (_erc20Balance(token) - beforeBal != amount) revert TransferAmountMismatch();
+            uint256 afterBal = _erc20Balance(token);
+            if (afterBal < beforeBal || afterBal - beforeBal > amount) revert TransferAmountMismatch();
+            // Tax and fee-on-transfer tokens: credit what arrived, and refuse a deposit that lost more than 5%.
+            amount = afterBal - beforeBal;
+            if (amount == 0 || amount * 10_000 < requested * (10_000 - MAX_DEPOSIT_LOSS_BPS)) revert DepositLossTooHigh();
         }
 
         balanceOf[account][token] += amount;
@@ -426,7 +435,7 @@ contract NullpoolsVault {
     }
 
     /// @notice Create a market for a pair nobody has opened yet, seeded from the creator's balances.
-    /// The initial price is the ratio of the two amounts. The creator earns 50% of the pool fee.
+    /// The initial price is the ratio of the two amounts. The creator earns 10% of the pool fee.
     function createMarket(CreateMarket calldata o, bytes calldata keyBlob, bytes calldata signature)
         external
         nonReentrant
@@ -522,8 +531,8 @@ contract NullpoolsVault {
         emit LiquidityRemoved(id, o.account, out0, out1, o.shares);
     }
 
-    /// @notice Swap against a Nullpools pool. The 1% fee is taken from the output: 50% creator,
-    /// 20% treasury, 30% stays in the pool for liquidity providers.
+    /// @notice Swap against a Nullpools pool. The 1% fee is taken from the output: 10% creator,
+    /// 20% treasury, 70% stays in the pool for liquidity providers.
     function swapPool(PoolSwap calldata o, bytes calldata keyBlob, bytes calldata signature)
         external
         nonReentrant
@@ -810,7 +819,10 @@ contract NullpoolsVault {
             (bool ok,) = to.call{value: amount}("");
             if (!ok) revert TransferFailed();
         } else {
+            // A token that takes more from the vault than it sends would drain every other user of that token.
+            uint256 beforeBal = _erc20Balance(token);
             _safeTransfer(token, to, amount);
+            if (_erc20Balance(token) + amount < beforeBal) revert TransferAmountMismatch();
         }
     }
 

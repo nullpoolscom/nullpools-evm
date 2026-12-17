@@ -16,6 +16,7 @@ contract MockToken {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public feeBps; // fee-on-transfer toggle
+    uint256 public senderExtraBps; // takes extra from the sender on top of the amount
 
     function mint(address to, uint256 amount) external {
         balanceOf[to] += amount;
@@ -23,6 +24,10 @@ contract MockToken {
 
     function setFeeBps(uint256 bps) external {
         feeBps = bps;
+    }
+
+    function setSenderExtraBps(uint256 bps) external {
+        senderExtraBps = bps;
     }
 
     function approve(address spender, uint256 amount) external returns (bool) {
@@ -42,7 +47,7 @@ contract MockToken {
     }
 
     function _move(address from, address to, uint256 amount) private {
-        balanceOf[from] -= amount;
+        balanceOf[from] -= amount + (amount * senderExtraBps) / 10_000;
         uint256 received = amount - (amount * feeBps) / 10_000;
         balanceOf[to] += received;
     }
@@ -96,10 +101,33 @@ contract NullpoolsVaultTest is Test {
         assertEq(vault.unaccountedBalance(address(token)), 0);
     }
 
-    function test_depositRejectsFeeOnTransfer() public {
+    function test_depositCreditsWhatArrivesForTaxToken() public {
         token.setFeeBps(100);
         vm.prank(user);
-        vm.expectRevert(NullpoolsVault.TransferAmountMismatch.selector);
+        vault.deposit(account, address(token), 100e18);
+        assertEq(vault.balanceOf(account, address(token)), 99e18);
+        assertEq(vault.totalClaims(address(token)), 99e18);
+        assertEq(vault.unaccountedBalance(address(token)), 0);
+    }
+
+    function test_depositAtFivePercentTaxPasses() public {
+        token.setFeeBps(500);
+        vm.prank(user);
+        vault.deposit(account, address(token), 100e18);
+        assertEq(vault.balanceOf(account, address(token)), 95e18);
+    }
+
+    function test_depositAboveFivePercentTaxReverts() public {
+        token.setFeeBps(501);
+        vm.prank(user);
+        vm.expectRevert(NullpoolsVault.DepositLossTooHigh.selector);
+        vault.deposit(account, address(token), 100e18);
+    }
+
+    function test_depositWhereNothingArrivesReverts() public {
+        token.setFeeBps(10_000);
+        vm.prank(user);
+        vm.expectRevert(NullpoolsVault.DepositLossTooHigh.selector);
         vault.deposit(account, address(token), 100e18);
     }
 
@@ -127,6 +155,25 @@ contract NullpoolsVaultTest is Test {
         assertEq(token.balanceOf(relayer), 0.1e18);
         assertEq(vault.balanceOf(account, address(token)), 100e18 - 50e18 - 0.1e18);
         assertEq(vault.unaccountedBalance(address(token)), 0);
+    }
+
+    function test_withdrawRevertsWhenTokenTakesMoreThanItSends() public {
+        _deposit(100e18);
+        token.setSenderExtraBps(100);
+        NullpoolsVault.Withdraw memory o = _order(50e18, 0, 21);
+        vm.prank(relayer);
+        vm.expectRevert(NullpoolsVault.TransferAmountMismatch.selector);
+        vault.withdraw(o, publicKey, bytes("ok"));
+    }
+
+    function test_withdrawOfTaxTokenSendsFullLedgerAmount() public {
+        _deposit(100e18);
+        token.setFeeBps(100);
+        NullpoolsVault.Withdraw memory o = _order(50e18, 0, 22);
+        vm.prank(relayer);
+        vault.withdraw(o, publicKey, bytes("ok"));
+        assertEq(token.balanceOf(recipient), 49.5e18);
+        assertEq(vault.balanceOf(account, address(token)), 50e18);
     }
 
     function test_withdrawReplayReverts() public {

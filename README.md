@@ -7,15 +7,15 @@ One shared, ownerless vault per EVM chain. No owner, no proxy, no pause, no admi
 - `src/vault/IMLDSAVerifier.sol`: the signature verifier interface (verifier vendored under `third_party/`).
 - `src/vault/NullpoolsRouteExecutor.sol`: runs the swap route inside a withdrawal-bound call.
 - `src/vault/DepositForwarder.sol`: optional deposit-by-transfer address, one per account and token.
-- Pools: constant product, 1% of gross output (50% creator, 20% treasury, 30% LPs), immutable `TREASURY`.
+- Pools: constant product, 1% of gross output (10% creator, 20% treasury, 70% LPs), immutable `TREASURY`.
 
 ## Deployed contracts
 
 | Contract | Network | Address |
 |---|---|---|
-| Vault | Every EVM chain, same address (CREATE2) | [`0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9`](https://robinhoodchain.blockscout.com/address/0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9) |
-| ML-DSA verifier | Robinhood Chain | [`0xb81140b3d460771a264E9ca7B6d02CE03cC2211C`](https://robinhoodchain.blockscout.com/address/0xb81140b3d460771a264E9ca7B6d02CE03cC2211C) |
-| Keccak helper | Robinhood Chain | [`0x90206ebE9f2bf4d8F11A541bf6d451e6D826deF5`](https://robinhoodchain.blockscout.com/address/0x90206ebE9f2bf4d8F11A541bf6d451e6D826deF5) |
+| Vault | Every EVM chain, same address (CREATE2) | [`0xC33f5be802489609fFeeB08A7d983303e3700000`](https://robinhoodchain.blockscout.com/address/0xC33f5be802489609fFeeB08A7d983303e3700000) |
+| ML-DSA verifier | Robinhood Chain | [`0xf1C3036CBA2416Ee9F3C56757C7f4e61Dea261a9`](https://robinhoodchain.blockscout.com/address/0xf1C3036CBA2416Ee9F3C56757C7f4e61Dea261a9) |
+| Keccak helper | Robinhood Chain | [`0x16587b95220e5A25471884095260321a5fcA6C05`](https://robinhoodchain.blockscout.com/address/0x16587b95220e5A25471884095260321a5fcA6C05) |
 | Ledger | Starknet mainnet | [`0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1`](https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1) |
 
 The vault address is the same on every chain because it is deployed with CREATE2. The vault has code only on chains where it has been activated; today that is Robinhood Chain (chain id 4663). Ledger class hash: [`0x206fca493b2839c63714fc55f458715a117aebaa7714e60a3de87346cf4efd2`](https://voyager.online/class/0x206fca493b2839c63714fc55f458715a117aebaa7714e60a3de87346cf4efd2).

@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "plan": "node deploy.mjs plan",
-    "deploy": "node deploy.mjs deploy"
+    "deploy": "node deploy.mjs deploy",
+    "mine": "node mine.mjs"
   },
   "dependencies": {
     "solc": "0.8.26",
     "solc830": "npm:solc@0.8.30",
-    "viem": "2.57.10"
+    "viem": "2.57.10",
+    "@noble/hashes": "1.8.0"
   }
 }

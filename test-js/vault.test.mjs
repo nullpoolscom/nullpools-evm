@@ -335,7 +335,7 @@ const sqrtBig = (x) => { if (x === 0n) return 0n; let z = x, y = x / 2n + 1n; wh
 const model = (rIn, rOut, amtIn) => {
   const gross = (rOut * amtIn) / (rIn + amtIn);
   const fee = ceilDiv(gross * 100n, 10000n);
-  const cf = (fee * 50n) / 100n, tf = (fee * 20n) / 100n;
+  const cf = (fee * 10n) / 100n, tf = (fee * 20n) / 100n;
   return { gross, fee, cf, tf, lp: fee - cf - tf, net: gross - fee };
 };
 async function invariant(tok) {
