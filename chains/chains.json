@@ -505,5 +505,18 @@
   "explorer": "https://plasmascan.to",
   "l2": false,
   "compat": "expected"
+ },
+ {
+  "id": "apechain",
+  "name": "ApeChain",
+  "chainId": 33139,
+  "native": {
+   "symbol": "APE",
+   "name": "ApeCoin"
+  },
+  "rpc": "https://rpc.apechain.com/http",
+  "explorer": "https://apescan.io",
+  "l2": true,
+  "compat": "confirmed"
  }
 ]

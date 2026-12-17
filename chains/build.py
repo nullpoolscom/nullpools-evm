@@ -17,13 +17,14 @@ LIST = [
  ("opbnb",204,True,"expected"),("katana",747474,True,"expected"),("avalanche",43114,False,"confirmed"),("gnosis",100,False,"expected"),
  ("celo",42220,True,"confirmed"),("sonic",146,False,"expected"),("cronos",25,False,"confirmed"),("moonbeam",1284,False,"confirmed"),
  ("moonriver",1285,False,"confirmed"),("aurora",1313161554,False,"expected"),("sei",1329,False,"confirmed"),("berachain",80094,False,"expected"),
- ("flare",14,False,"confirmed"),("core",1116,False,"check"),("monad",143,False,"expected"),("megaeth",4326,True,"expected"),("plasma",9745,False,"expected"),
+ ("flare",14,False,"confirmed"),("core",1116,False,"check"),("monad",143,False,"expected"),("megaeth",4326,True,"expected"),("plasma",9745,False,"expected"),("apechain",33139,True,"confirmed"),
 ]
 NAMES = {"bnb":"BNB Chain","polygon":"Polygon","ethereum":"Ethereum","arbitrum":"Arbitrum One","optimism":"Optimism","manta":"Manta Pacific","worldchain":"World Chain",
  "opbnb":"opBNB","katana":"Katana","avalanche":"Avalanche C-Chain","sonic":"Sonic","sei":"Sei","flare":"Flare","core":"Core","celo":"Celo","gnosis":"Gnosis",
  "cronos":"Cronos","aurora":"Aurora","megaeth":"MegaETH","plasma":"Plasma","monad":"Monad","hyperevm":"HyperEVM","robinhood":"Robinhood Chain","fraxtal":"Fraxtal"}
 # Hand-set where the registry is stale or wrong.
 FIXED = {
+ "apechain":dict(rpc="https://rpc.apechain.com/http",explorer="https://apescan.io",native=("APE","ApeCoin")),
  "hyperevm":dict(rpc="https://rpc.hyperliquid.xyz/evm",explorer="https://hyperevmscan.io",native=("HYPE","HYPE")),
  "robinhood":dict(rpc="https://rpc.mainnet.chain.robinhood.com",explorer="https://robinhoodchain.blockscout.com"),
  "elysium":dict(rpc="https://rpc.elysium.kinetiq.xyz",explorer=None,native=("HYPE","HYPE")),
