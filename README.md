@@ -2,6 +2,8 @@
 
 One shared, ownerless vault per EVM chain. No owner, no proxy, no pause, no admin keys.
 
+Nullpools is post-quantum first: an account is an off-chain ML-DSA (FIPS 204) key, and the vault checks its signature on-chain. An account is funded by a direct deposit (your wallet is linked to it on-chain) or through the private route (funds arrive from a one-time wallet).
+
 - `src/vault/NullpoolsVault.sol`: holds balances per account id, runs signed withdrawals, swaps and pool operations.
   The account id is the hash of an ML-DSA-44 (FIPS 204) public key blob. Every order is verified on-chain.
 - `src/vault/IMLDSAVerifier.sol`: the signature verifier interface (verifier vendored under `third_party/`).

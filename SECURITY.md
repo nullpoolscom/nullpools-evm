@@ -4,4 +4,4 @@ Do not report a suspected vulnerability in a public issue or discussion. Use Git
 
 Do not send private keys, credentials, or account data in reports. Include only the minimum safe reproduction details needed for maintainers to assess the issue.
 
-The code is not a security audit or proof of production readiness. Cross-chain and shielded settlement features remain subject to deployment, integration, and independent security verification.
+The code is not a security audit or proof of production readiness. The vault, the ML-DSA verifier, the relayer and the Starknet ledger remain subject to deployment checks and independent security verification. The contracts are not audited yet.
