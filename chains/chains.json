@@ -143,19 +143,6 @@
   "compat": "confirmed"
  },
  {
-  "id": "blast",
-  "name": "Blast",
-  "chainId": 81457,
-  "native": {
-   "symbol": "ETH",
-   "name": "Ether"
-  },
-  "rpc": "https://blast-rpc.publicnode.com",
-  "explorer": "https://blastscan.io",
-  "l2": true,
-  "compat": "confirmed"
- },
- {
   "id": "mantle",
   "name": "Mantle",
   "chainId": 5000,

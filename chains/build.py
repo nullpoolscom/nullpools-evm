@@ -11,7 +11,7 @@ LIST = [
  ("robinhood",4663,True,"expected"),("ethereum",1,False,"confirmed"),("hyperevm",999,False,"expected"),("elysium",99901,True,"expected"),
  ("bnb",56,False,"confirmed"),("base",8453,True,"confirmed"),("polygon",137,False,"confirmed"),
  ("arbitrum",42161,True,"expected"),("optimism",10,True,"confirmed"),("linea",59144,True,"confirmed"),("scroll",534352,True,"confirmed"),
- ("blast",81457,True,"confirmed"),("mantle",5000,True,"expected"),("mode",34443,True,"confirmed"),("zora",7777777,True,"confirmed"),
+ ("mantle",5000,True,"expected"),("mode",34443,True,"confirmed"),("zora",7777777,True,"confirmed"),
  ("taiko",167000,True,"expected"),("manta",169,True,"expected"),("fraxtal",252,True,"confirmed"),("ink",57073,True,"confirmed"),
  ("unichain",130,True,"confirmed"),("worldchain",480,True,"confirmed"),("soneium",1868,True,"confirmed"),("lisk",1135,True,"confirmed"),
  ("opbnb",204,True,"expected"),("katana",747474,True,"expected"),("avalanche",43114,False,"confirmed"),("gnosis",100,False,"expected"),
