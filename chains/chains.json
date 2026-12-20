@@ -505,5 +505,18 @@
   "explorer": "https://apescan.io",
   "l2": true,
   "compat": "confirmed"
+ },
+ {
+  "id": "kaia",
+  "name": "Kaia",
+  "chainId": 8217,
+  "native": {
+   "symbol": "KAIA",
+   "name": "Kaia"
+  },
+  "rpc": "https://public-en.node.kaia.io",
+  "explorer": "https://kaiascan.io",
+  "l2": false,
+  "compat": "confirmed"
  }
 ]
