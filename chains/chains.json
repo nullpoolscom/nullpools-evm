@@ -273,19 +273,6 @@
   "compat": "confirmed"
  },
  {
-  "id": "lisk",
-  "name": "Lisk",
-  "chainId": 1135,
-  "native": {
-   "symbol": "ETH",
-   "name": "Ether"
-  },
-  "rpc": "https://rpc.api.lisk.com",
-  "explorer": "https://blockscout.lisk.com",
-  "l2": true,
-  "compat": "confirmed"
- },
- {
   "id": "opbnb",
   "name": "opBNB",
   "chainId": 204,
@@ -384,7 +371,7 @@
    "symbol": "GLMR",
    "name": "Glimmer"
   },
-  "rpc": "https://moonbeam-rpc.publicnode.com",
+  "rpc": "https://rpc.api.moonbeam.network",
   "explorer": "https://moonbeam.subscan.io",
   "l2": false,
   "compat": "confirmed"
@@ -397,7 +384,7 @@
    "symbol": "MOVR",
    "name": "Moonriver"
   },
-  "rpc": "https://moonriver-rpc.publicnode.com",
+  "rpc": "https://rpc.api.moonriver.moonbeam.network",
   "explorer": "https://moonriver.subscan.io",
   "l2": false,
   "compat": "confirmed"

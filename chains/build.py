@@ -13,7 +13,7 @@ LIST = [
  ("arbitrum",42161,True,"expected"),("optimism",10,True,"confirmed"),("linea",59144,True,"confirmed"),("scroll",534352,True,"confirmed"),
  ("mantle",5000,True,"expected"),("mode",34443,True,"confirmed"),("zora",7777777,True,"confirmed"),
  ("taiko",167000,True,"expected"),("manta",169,True,"expected"),("fraxtal",252,True,"confirmed"),("ink",57073,True,"confirmed"),
- ("unichain",130,True,"confirmed"),("worldchain",480,True,"confirmed"),("soneium",1868,True,"confirmed"),("lisk",1135,True,"confirmed"),
+ ("unichain",130,True,"confirmed"),("worldchain",480,True,"confirmed"),("soneium",1868,True,"confirmed"),
  ("opbnb",204,True,"expected"),("katana",747474,True,"expected"),("avalanche",43114,False,"confirmed"),("gnosis",100,False,"expected"),
  ("celo",42220,True,"confirmed"),("sonic",146,False,"expected"),("cronos",25,False,"confirmed"),("moonbeam",1284,False,"confirmed"),
  ("moonriver",1285,False,"confirmed"),("aurora",1313161554,False,"expected"),("sei",1329,False,"confirmed"),("berachain",80094,False,"expected"),
@@ -33,6 +33,8 @@ FIXED = {
  "polygon":dict(rpc="https://polygon-bor-rpc.publicnode.com"),
  "base":dict(rpc="https://base-rpc.publicnode.com"),
  "avalanche":dict(explorer="https://snowscan.xyz"),
+ "moonbeam":dict(rpc="https://rpc.api.moonbeam.network"),
+ "moonriver":dict(rpc="https://rpc.api.moonriver.moonbeam.network"),
 }
 by = {}
 for f in glob.glob(os.path.join(SRC,"eip155-*.json")):
@@ -53,6 +55,7 @@ for slug, cid, l2, compat in LIST:
     rpc = fx.get("rpc") or pick_rpc(d)
     assert rpc, slug
     out.append(dict(id=slug, name=name, chainId=cid, native=dict(symbol=nat[0], name=nat[1]), rpc=rpc, explorer=ex, l2=l2, compat=compat))
+# Removed: Lisk (the chain shut down on 2 November 2026) and Blast (shut down earlier).
 # Not supported (verified from vendor docs or architecture): Metis (no Cancun), Kava (no PUSH0/Cancun),
 # Polygon zkEVM (old EVM, being retired), zkSync Era and Abstract (different bytecode, addresses would differ).
 print(json.dumps(out, indent=1))
