@@ -17,11 +17,11 @@ LIST = [
  ("opbnb",204,True,"expected"),("katana",747474,True,"expected"),("avalanche",43114,False,"confirmed"),("gnosis",100,False,"expected"),
  ("celo",42220,True,"confirmed"),("sonic",146,False,"expected"),("cronos",25,False,"confirmed"),("moonbeam",1284,False,"confirmed"),
  ("moonriver",1285,False,"confirmed"),("aurora",1313161554,False,"expected"),("sei",1329,False,"confirmed"),("berachain",80094,False,"expected"),
- ("flare",14,False,"confirmed"),("core",1116,False,"check"),("monad",143,False,"expected"),("megaeth",4326,True,"expected"),("plasma",9745,False,"expected"),("apechain",33139,True,"confirmed"),("kaia",8217,False,"confirmed"),
+ ("flare",14,False,"confirmed"),("core",1116,False,"check"),("monad",143,False,"expected"),("arc",5042,False,"expected"),("stable",988,False,"check"),("plasma",9745,False,"expected"),("apechain",33139,True,"confirmed"),("kaia",8217,False,"confirmed"),
 ]
 NAMES = {"bnb":"BNB Chain","polygon":"Polygon","ethereum":"Ethereum","arbitrum":"Arbitrum One","optimism":"Optimism","manta":"Manta Pacific","worldchain":"World Chain",
  "opbnb":"opBNB","katana":"Katana","avalanche":"Avalanche C-Chain","sonic":"Sonic","sei":"Sei","flare":"Flare","core":"Core","celo":"Celo","gnosis":"Gnosis",
- "cronos":"Cronos","aurora":"Aurora","megaeth":"MegaETH","plasma":"Plasma","monad":"Monad","hyperevm":"HyperEVM","robinhood":"Robinhood Chain","fraxtal":"Fraxtal","kaia":"Kaia"}
+ "cronos":"Cronos","aurora":"Aurora","arc":"Arc","stable":"Stable","plasma":"Plasma","monad":"Monad","hyperevm":"HyperEVM","robinhood":"Robinhood Chain","fraxtal":"Fraxtal","kaia":"Kaia"}
 # Hand-set where the registry is stale or wrong.
 FIXED = {
  "apechain":dict(rpc="https://rpc.apechain.com/http",explorer="https://apescan.io",native=("APE","ApeCoin")),
@@ -33,6 +33,8 @@ FIXED = {
  "polygon":dict(rpc="https://polygon-bor-rpc.publicnode.com"),
  "base":dict(rpc="https://base-rpc.publicnode.com"),
  "avalanche":dict(explorer="https://snowscan.xyz"),
+ "arc":dict(rpc="https://rpc.mainnet.arc.io",explorer="https://explorer.arc.io",native=("USDC","USDC")),
+ "stable":dict(rpc="https://rpc.stable.xyz",explorer="https://stablescan.xyz",native=("USDT0","USDT0")),
  "kaia":dict(rpc="https://public-en.node.kaia.io",explorer="https://kaiascan.io",native=("KAIA","Kaia")),
  "moonbeam":dict(rpc="https://rpc.api.moonbeam.network"),
  "moonriver":dict(rpc="https://rpc.api.moonriver.moonbeam.network"),
@@ -56,7 +58,7 @@ for slug, cid, l2, compat in LIST:
     rpc = fx.get("rpc") or pick_rpc(d)
     assert rpc, slug
     out.append(dict(id=slug, name=name, chainId=cid, native=dict(symbol=nat[0], name=nat[1]), rpc=rpc, explorer=ex, l2=l2, compat=compat))
-# Removed: Lisk (the chain shut down on 2 November 2026) and Blast (shut down earlier).
+# Removed: MegaETH (its ecosystem moved away), Lisk (the chain shut down on 2 November 2026) and Blast (shut down earlier).
 # Not supported (verified from vendor docs or architecture): Metis (no Cancun), Kava (no PUSH0/Cancun),
 # Polygon zkEVM (old EVM, being retired), zkSync Era and Abstract (different bytecode, addresses would differ).
 print(json.dumps(out, indent=1))

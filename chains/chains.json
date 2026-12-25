@@ -468,17 +468,30 @@
   "compat": "expected"
  },
  {
-  "id": "megaeth",
-  "name": "MegaETH",
-  "chainId": 4326,
+  "id": "arc",
+  "name": "Arc",
+  "chainId": 5042,
   "native": {
-   "symbol": "ETH",
-   "name": "Ether"
+   "symbol": "USDC",
+   "name": "USDC"
   },
-  "rpc": "https://mainnet.megaeth.com/rpc",
-  "explorer": "https://mega.etherscan.io",
-  "l2": true,
+  "rpc": "https://rpc.mainnet.arc.io",
+  "explorer": "https://explorer.arc.io",
+  "l2": false,
   "compat": "expected"
+ },
+ {
+  "id": "stable",
+  "name": "Stable",
+  "chainId": 988,
+  "native": {
+   "symbol": "USDT0",
+   "name": "USDT0"
+  },
+  "rpc": "https://rpc.stable.xyz",
+  "explorer": "https://stablescan.xyz",
+  "l2": false,
+  "compat": "check"
  },
  {
   "id": "plasma",
